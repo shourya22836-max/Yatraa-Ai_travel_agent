@@ -1,0 +1,537 @@
+[
+  {
+    "id": "tirthan",
+    "name": "Tirthan Valley",
+    "region": "Himachal Pradesh",
+    "tagline": "A slower kind of mountain magic.",
+    "description": "Follow the Tirthan River past cedar forests, tiny hamlets, and family-run homestays. This gateway to the Great Himalayan National Park rewards early mornings and unhurried walks.",
+    "image": "/images/tirthan.jpg",
+    "imageNote": "Illustrative photograph of a river in Himachal Pradesh.",
+    "tags": [
+      "Mountains",
+      "Forests",
+      "Lakes & waterfalls",
+      "Adventure"
+    ],
+    "crowd": "Less Crowded",
+    "crowdNote": "A relative, editorial estimate for weekdays outside summer holidays. Gushaini and popular trails can be busy; no live footfall data is available.",
+    "season": "March–June · September–November",
+    "months": [
+      3,
+      4,
+      5,
+      6,
+      9,
+      10,
+      11
+    ],
+    "activities": [
+      "Riverside walks",
+      "Forest trails",
+      "Village stays"
+    ],
+    "dailyBudget": 1800,
+    "dailyPremium": 6500,
+    "lat": 31.636,
+    "lng": 77.407,
+    "access": "Bus to Aut, then a local taxi to Gushaini (about 30 km). Mountain roads are winding.",
+    "source": "https://himachaltourism.gov.in/destination/tirthan-valley/",
+    "sourceName": "Himachal Tourism",
+    "food": "Try siddu, a Himachali thali, and seasonal vegetables at a homestay kitchen.",
+    "stay": "A family-run riverside homestay in Gushaini",
+    "premiumStay": "A boutique riverside lodge with a private room and arranged transfers",
+    "caution": "Avoid river swimming in strong currents. Monsoon landslides can disrupt access; check local road and weather advisories.",
+    "stops": [
+      {
+        "name": "Gushaini village",
+        "lat": 31.636,
+        "lng": 77.407,
+        "activity": "Settle into the valley and take a gentle riverside village walk."
+      },
+      {
+        "name": "Great Himalayan National Park approach",
+        "lat": 31.654,
+        "lng": 77.445,
+        "activity": "Walk the forest approach with a local guide; park entry and deeper treks may need permits."
+      },
+      {
+        "name": "Batahad village",
+        "lat": 31.617,
+        "lng": 77.469,
+        "activity": "Explore traditional wooden homes and quiet trails around the village."
+      },
+      {
+        "name": "Sai Ropa",
+        "lat": 31.638,
+        "lng": 77.383,
+        "activity": "Spend time by the interpretation area and learn about the valley's biodiversity."
+      }
+    ]
+  },
+  {
+    "id": "gurez",
+    "name": "Gurez Valley",
+    "region": "Jammu & Kashmir",
+    "tagline": "Where the mountains keep their secrets.",
+    "description": "Wooden homes, the Kishanganga River, and the pyramid-shaped Habba Khatoon peak make Gurez a remarkable, remote escape. Travel slowly and follow all local security guidance.",
+    "image": "/images/gurez.jpg",
+    "imageNote": "Illustrative photograph of the Kashmir region, not an exact Gurez location.",
+    "tags": [
+      "Mountains",
+      "Villages",
+      "Lakes & waterfalls",
+      "Adventure"
+    ],
+    "crowd": "Very Peaceful",
+    "crowdNote": "An editorial estimate based on remote access, outside peak summer weekends. Conditions, access rules, and visitation change; this is not a live count.",
+    "season": "June–September",
+    "months": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "activities": [
+      "Valley walks",
+      "Local culture",
+      "Photography"
+    ],
+    "dailyBudget": 2400,
+    "dailyPremium": 7500,
+    "lat": 34.633,
+    "lng": 74.824,
+    "access": "Road from Srinagar via Bandipora and Razdan Pass. Seasonal access; confirm permits and current advisories.",
+    "source": "https://www.jktdc.co.in/",
+    "sourceName": "Jammu & Kashmir Tourism Development Corporation",
+    "food": "Ask your host for a simple Kashmiri meal, local bread, and noon chai.",
+    "stay": "A locally operated guesthouse in Dawar",
+    "premiumStay": "The best available private-room lodge in Dawar with a pre-arranged vehicle; luxury inventory is limited",
+    "caution": "A sensitive border region. Check official security advisories, identification requirements, and road access before committing.",
+    "stops": [
+      {
+        "name": "Dawar",
+        "lat": 34.633,
+        "lng": 74.824,
+        "activity": "Get oriented with a local host and walk around Dawar's traditional village lanes."
+      },
+      {
+        "name": "Habba Khatoon viewpoint",
+        "lat": 34.645,
+        "lng": 74.839,
+        "activity": "Photograph the iconic peak from an accessible public viewpoint with a local guide."
+      },
+      {
+        "name": "Kishanganga riverside",
+        "lat": 34.64,
+        "lng": 74.816,
+        "activity": "Enjoy a quiet riverside walk in locally permitted areas; avoid restricted zones."
+      },
+      {
+        "name": "Dawar village market",
+        "lat": 34.634,
+        "lng": 74.826,
+        "activity": "Meet local craftspeople and taste regional food with your host's guidance."
+      }
+    ]
+  },
+  {
+    "id": "ziro",
+    "name": "Ziro Valley",
+    "region": "Arunachal Pradesh",
+    "tagline": "Green fields. Gentle days. A different rhythm.",
+    "description": "Pine-covered hills frame rice fields and Apatani villages in this highland valley. Stay with a local host and discover living traditions respectfully, with permission before taking photographs.",
+    "image": "/images/ziro.jpg",
+    "imageNote": "Illustrative photograph of terraced rice fields; not an exact Ziro location.",
+    "tags": [
+      "Mountains",
+      "Villages",
+      "Forests"
+    ],
+    "crowd": "Less Crowded",
+    "crowdNote": "An editorial estimate outside the Ziro Music Festival and public holidays, when accommodation and village visits can be much busier. Not live data.",
+    "season": "March–May · September–October",
+    "months": [
+      3,
+      4,
+      5,
+      9,
+      10
+    ],
+    "activities": [
+      "Paddy walks",
+      "Village culture",
+      "Pine forests"
+    ],
+    "dailyBudget": 2100,
+    "dailyPremium": 6000,
+    "lat": 27.592,
+    "lng": 93.828,
+    "access": "Travel by road from Naharlagun or Itanagar. Indian visitors generally need an Inner Line Permit; foreign visitors need appropriate permits.",
+    "source": "https://arunachaltourism.com/",
+    "sourceName": "Arunachal Tourism",
+    "food": "Share a locally prepared rice-based meal and seasonal greens with your host; ask about dietary preferences in advance.",
+    "stay": "An Apatani-run homestay with shared local meals",
+    "premiumStay": "A comfortable valley-view cottage with a private guide and transfers",
+    "caution": "Arrange the required permit before travel. Respect village customs and never photograph people or private homes without permission.",
+    "stops": [
+      {
+        "name": "Hapoli",
+        "lat": 27.563,
+        "lng": 93.824,
+        "activity": "Settle in, meet your host, and discover the local market."
+      },
+      {
+        "name": "Hong village",
+        "lat": 27.604,
+        "lng": 93.844,
+        "activity": "Join a host-led village walk to learn about Apatani culture respectfully."
+      },
+      {
+        "name": "Old Ziro",
+        "lat": 27.592,
+        "lng": 93.828,
+        "activity": "Walk public paths beside rice fields and look for traditional landscape features."
+      },
+      {
+        "name": "Dolo Mando area",
+        "lat": 27.589,
+        "lng": 93.819,
+        "activity": "Take a gentle hill walk with a local guide for valley views, weather permitting."
+      }
+    ]
+  },
+  {
+    "id": "agonda",
+    "name": "Agonda",
+    "region": "South Goa",
+    "tagline": "Trade the rush for a little ocean hush.",
+    "description": "A long sweep of sand, small beach stays, and slow coastal mornings make Agonda an alternative to Goa's louder resort strips. It is established, not undiscovered, and winter can be lively.",
+    "image": "/images/agonda.jpg",
+    "imageNote": "Illustrative aerial photograph of the Goa coastline.",
+    "tags": [
+      "Beaches",
+      "Villages"
+    ],
+    "crowd": "Less Crowded",
+    "crowdNote": "Relative to Goa's busiest beaches, outside Christmas, New Year, and long weekends. Peak winter periods may be crowded; no live measurement.",
+    "season": "November–March",
+    "months": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "activities": [
+      "Beach walks",
+      "Sunset watching",
+      "Coastal cafés"
+    ],
+    "dailyBudget": 2000,
+    "dailyPremium": 8000,
+    "lat": 15.045,
+    "lng": 73.986,
+    "access": "Rail to Canacona or Madgaon, then taxi or local bus. Dabolim and Manohar airports are farther away.",
+    "source": "https://goa-tourism.com/",
+    "sourceName": "Goa Tourism",
+    "food": "Try a Goan fish thali or a vegetarian coconut curry at a locally run café.",
+    "stay": "A simple guesthouse a short walk from the beach",
+    "premiumStay": "A private beach cottage or boutique coastal resort, subject to seasonal operation",
+    "caution": "Follow lifeguard flags and sea conditions. Respect turtle-nesting areas and avoid lights or disturbance near nests.",
+    "stops": [
+      {
+        "name": "Agonda village",
+        "lat": 15.045,
+        "lng": 73.986,
+        "activity": "Find your bearings and walk through the village to the beach."
+      },
+      {
+        "name": "Agonda beach",
+        "lat": 15.041,
+        "lng": 73.986,
+        "activity": "Take a long shoreline walk; swim only where lifeguards and sea conditions allow."
+      },
+      {
+        "name": "Cabo de Rama fort",
+        "lat": 15.089,
+        "lng": 73.919,
+        "activity": "Visit the fort and enjoy coastal views; check opening hours locally."
+      },
+      {
+        "name": "Cola beach approach",
+        "lat": 15.066,
+        "lng": 73.973,
+        "activity": "Visit the beach via the public approach when road and weather conditions are safe."
+      }
+    ]
+  },
+  {
+    "id": "majuli",
+    "name": "Majuli Island",
+    "region": "Assam",
+    "tagline": "An island that moves at the river's pace.",
+    "description": "On the Brahmaputra, Majuli brings together satras, mask-making traditions, village life, and wide river views. A locally run stay is the best introduction to this delicate river-island landscape.",
+    "image": "/images/majuli.jpg",
+    "imageNote": "Illustrative photograph of wetlands near Silchar, Assam; not an exact Majuli location.",
+    "tags": [
+      "Villages",
+      "Historical places",
+      "Lakes & waterfalls"
+    ],
+    "crowd": "Very Peaceful",
+    "crowdNote": "An editorial estimate outside Raas celebrations and holidays. Ferry capacity and events affect local crowding; no live data.",
+    "season": "October–March",
+    "months": [
+      10,
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "activities": [
+      "Mask-making",
+      "River sunsets",
+      "Satra visits"
+    ],
+    "dailyBudget": 1600,
+    "dailyPremium": 4500,
+    "lat": 26.951,
+    "lng": 94.178,
+    "access": "Reach Jorhat, then use an operating ferry from Nimati Ghat. Confirm ferry times and river conditions locally.",
+    "source": "https://tourism.assam.gov.in/",
+    "sourceName": "Assam Tourism",
+    "food": "Taste an Assamese thali with rice, lentils, seasonal vegetables, and local fish if desired.",
+    "stay": "A locally run bamboo-style guesthouse",
+    "premiumStay": "A comfortable private cottage with a local cultural guide",
+    "caution": "Ferries are weather-dependent. River erosion changes access, so confirm your route and operating services before departure.",
+    "stops": [
+      {
+        "name": "Kamalabari",
+        "lat": 26.951,
+        "lng": 94.178,
+        "activity": "Arrive, settle into your stay, and discover everyday island life."
+      },
+      {
+        "name": "Auniati Satra",
+        "lat": 26.982,
+        "lng": 94.155,
+        "activity": "Visit the satra respectfully and ask locally about visiting hours and customs."
+      },
+      {
+        "name": "Samaguri Satra",
+        "lat": 26.983,
+        "lng": 94.221,
+        "activity": "Learn about traditional mask-making from local artisans; arrange a visit in advance."
+      },
+      {
+        "name": "Kamalabari riverside",
+        "lat": 26.932,
+        "lng": 94.171,
+        "activity": "Watch river life from a safe public bank with a local host."
+      }
+    ]
+  },
+  {
+    "id": "orchha",
+    "name": "Orchha",
+    "region": "Madhya Pradesh",
+    "tagline": "Old-world wonder, without the hurry.",
+    "description": "Palaces, riverside cenotaphs, and the Betwa River give this compact heritage town its quiet charm. Explore early for softer light and a more contemplative experience.",
+    "image": "/images/orchha.jpg",
+    "imageNote": "Raja Mahal courtyard in Orchha, Madhya Pradesh. Photograph by Nikhil Kumar Pal / Pexels.",
+    "tags": [
+      "Historical places",
+      "Villages",
+      "Lakes & waterfalls"
+    ],
+    "crowd": "Moderately Crowded",
+    "crowdNote": "A relative editorial estimate. Temple festivals, weekends, and popular monuments may be busy. Early weekday visits tend to be quieter; not live footfall data.",
+    "season": "October–March",
+    "months": [
+      10,
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "activities": [
+      "Palace walks",
+      "Heritage trails",
+      "River views"
+    ],
+    "dailyBudget": 1500,
+    "dailyPremium": 6500,
+    "lat": 25.352,
+    "lng": 78.641,
+    "access": "Train to Virangana Lakshmibai Jhansi Junction, then about 18 km by road.",
+    "source": "https://www.mptourism.com/destination-orchha.php",
+    "sourceName": "Madhya Pradesh Tourism",
+    "food": "Try a simple Bundelkhand-style thali, poha, and fresh seasonal dishes at local eateries.",
+    "stay": "A small guesthouse near the old town",
+    "premiumStay": "A heritage-style hotel with private transfers and a local guide",
+    "caution": "Summers are very hot. Check monument hours and fees locally; river activities depend on safe water conditions.",
+    "stops": [
+      {
+        "name": "Orchha Fort complex",
+        "lat": 25.35,
+        "lng": 78.643,
+        "activity": "Explore the palace complex with a local guide; confirm admission and opening hours."
+      },
+      {
+        "name": "Chaturbhuj Temple",
+        "lat": 25.351,
+        "lng": 78.64,
+        "activity": "Admire the architecture and follow local visiting etiquette."
+      },
+      {
+        "name": "Betwa riverside cenotaphs",
+        "lat": 25.344,
+        "lng": 78.641,
+        "activity": "Enjoy the riverside chhatris and changing afternoon light."
+      },
+      {
+        "name": "Ram Raja Temple precinct",
+        "lat": 25.352,
+        "lng": 78.639,
+        "activity": "Explore the public square and browse the market respectfully."
+      }
+    ]
+  },
+  {
+    "id": "binsar",
+    "name": "Binsar",
+    "region": "Uttarakhand",
+    "tagline": "A forest hideaway above the clouds.",
+    "description": "Oak and rhododendron forests, birdlife, and clear-day Himalayan panoramas make Binsar a rewarding, low-key mountain escape. Choose forest walks over a packed sightseeing checklist.",
+    "image": "/images/binsar.jpg",
+    "imageNote": "Illustrative forested Himalayan landscape.",
+    "tags": [
+      "Forests",
+      "Mountains",
+      "Adventure"
+    ],
+    "crowd": "Very Peaceful",
+    "crowdNote": "Editorial estimate away from Zero Point at peak hours and outside holidays. Sanctuary visitation varies; this is not monitored crowd data.",
+    "season": "March–May · October–November",
+    "months": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "activities": [
+      "Birdwatching",
+      "Forest walks",
+      "Himalayan views"
+    ],
+    "dailyBudget": 2000,
+    "dailyPremium": 7500,
+    "lat": 29.704,
+    "lng": 79.752,
+    "access": "Rail to Kathgodam, followed by a mountain-road transfer via Almora. Sanctuary entry restrictions and fees apply.",
+    "source": "https://uttarakhandtourism.gov.in/destination/binsar",
+    "sourceName": "Uttarakhand Tourism",
+    "food": "Ask for a Kumaoni meal with bhatt ki churkani, seasonal greens, and mandua roti.",
+    "stay": "A village homestay near the sanctuary",
+    "premiumStay": "A secluded forest lodge with a naturalist-led walk",
+    "caution": "Wildlife habitat: stay on permitted paths, avoid loud music, and check entry timings. Himalayan views depend on weather.",
+    "stops": [
+      {
+        "name": "Binsar sanctuary entry",
+        "lat": 29.682,
+        "lng": 79.752,
+        "activity": "Complete entry formalities and take a short orientation walk on permitted paths."
+      },
+      {
+        "name": "Zero Point trail",
+        "lat": 29.707,
+        "lng": 79.757,
+        "activity": "Walk to the viewpoint with a guide for clear-day Himalayan views."
+      },
+      {
+        "name": "Dhaulchhina",
+        "lat": 29.664,
+        "lng": 79.791,
+        "activity": "Enjoy the village surroundings and a slow local lunch."
+      },
+      {
+        "name": "Binsar forest paths",
+        "lat": 29.698,
+        "lng": 79.752,
+        "activity": "Join a naturalist for a quiet, permitted birdwatching walk."
+      }
+    ]
+  },
+  {
+    "id": "chikmagalur",
+    "name": "Chikmagalur",
+    "region": "Karnataka",
+    "tagline": "Wake up and smell the coffee country.",
+    "description": "Coffee estates and green Western Ghats hills offer space to slow down. Base yourself on a smaller estate and explore with local guidance rather than chasing the busiest viewpoints.",
+    "image": "/images/binsar.jpg",
+    "imageNote": "Illustrative green mountain landscape, not an exact Chikmagalur photograph.",
+    "tags": [
+      "Forests",
+      "Mountains",
+      "Lakes & waterfalls",
+      "Adventure"
+    ],
+    "crowd": "Moderately Crowded",
+    "crowdNote": "Popular viewpoints are busy on Bengaluru weekends. Private estate stays are often quieter, but access requires permission. Editorial estimate only.",
+    "season": "September–March",
+    "months": [
+      9,
+      10,
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "activities": [
+      "Coffee walks",
+      "Estate stays",
+      "Hill views"
+    ],
+    "dailyBudget": 1900,
+    "dailyPremium": 7000,
+    "lat": 13.316,
+    "lng": 75.775,
+    "access": "Road from Bengaluru or Mangaluru; rail options include Kadur and Chikkamagaluru. A local vehicle helps for estates.",
+    "source": "https://karnatakatourism.org/tour-item/chikmagalur/",
+    "sourceName": "Karnataka Tourism",
+    "food": "Try Malnad-style akki rotti, seasonal vegetables, and locally grown filter coffee.",
+    "stay": "A small coffee-estate homestay",
+    "premiumStay": "A boutique plantation resort with a private estate experience",
+    "caution": "Estate access is private and needs permission. Avoid exposed hill trails in lightning, heavy rain, and poor visibility.",
+    "stops": [
+      {
+        "name": "Chikmagalur town",
+        "lat": 13.316,
+        "lng": 75.775,
+        "activity": "Settle in and taste local filter coffee in town."
+      },
+      {
+        "name": "Hirekolale Lake",
+        "lat": 13.354,
+        "lng": 75.704,
+        "activity": "Take a gentle lakeside walk and enjoy the hills without entering the water."
+      },
+      {
+        "name": "Mullayanagiri approach",
+        "lat": 13.39,
+        "lng": 75.718,
+        "activity": "Enjoy hill views using permitted access, subject to weather and local restrictions."
+      },
+      {
+        "name": "Baba Budangiri area",
+        "lat": 13.423,
+        "lng": 75.761,
+        "activity": "Explore the surrounding coffee-growing landscape with a local guide."
+      }
+    ]
+  }
+]
