@@ -43,14 +43,14 @@
 /* ── Expressive, animated hero text (same palette) ────────── */
 .hero-eyebrow{animation:eyebrow-in 1s .1s cubic-bezier(.2,.8,.2,1) both}
 @keyframes eyebrow-in{from{opacity:0;letter-spacing:6px;transform:translateY(8px)}to{opacity:1;letter-spacing:1.5px;transform:none}}
-.h-line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.h-line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em;padding-right:.18em;margin-right:-.18em}
 .h-line-inner{display:inline-block;transform:translateY(112%);animation:line-rise 1s cubic-bezier(.19,.8,.22,1) forwards;will-change:transform}
 .h-line:nth-child(1) .h-line-inner{animation-delay:.18s}
 .h-line:nth-child(2) .h-line-inner{animation-delay:.32s}
 .h-line:nth-child(3) .h-line-inner{animation-delay:.46s}
 @keyframes line-rise{to{transform:translateY(0)}}
-.hero h1 em{background:linear-gradient(100deg,#2c7154 20%,#69a06a 45%,#2c7154 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:word-shine 7s 1.4s ease-in-out infinite}
-.hero h1 em:after{content:"";left:2%;right:-1%;bottom:.04em;height:.11em;border-radius:99px;background:linear-gradient(90deg,#d9e5c7,#aecfa0);transform:scaleX(0);transform-origin:left;animation:underline-draw .9s .95s cubic-bezier(.2,.8,.2,1) forwards}
+.hero h1 em{display:inline-block;padding-right:.16em;margin-right:-.16em;background:linear-gradient(100deg,#2c7154 20%,#69a06a 45%,#2c7154 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:word-shine 7s 1.4s ease-in-out infinite}
+.hero h1 em:after{content:"";left:2%;right:.14em;bottom:.04em;height:.11em;border-radius:99px;background:linear-gradient(90deg,#d9e5c7,#aecfa0);transform:scaleX(0);transform-origin:left;animation:underline-draw .9s .95s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes underline-draw{to{transform:scaleX(1)}}
 @keyframes word-shine{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
 .heading-period{display:inline-block;color:#8fb377;animation:period-pop .55s 1.05s cubic-bezier(.2,1.6,.3,1) both}
@@ -88,7 +88,7 @@
 .loader-3d{width:210px;height:210px;margin-bottom:18px}
 
 /* ── 3D tilt for photos and cards ─────────────────────────── */
-.tilt-3d{--tx:0;--ty:0;--tilt:6;--lift:0px;transform:perspective(1100px) translateY(var(--lift)) rotateX(calc(var(--ty)*var(--tilt)*-1deg)) rotateY(calc(var(--tx)*var(--tilt)*1deg));transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease;will-change:transform}
+.tilt-3d{--tx:0;--ty:0;--tilt:6;--lift:0px;transform:perspective(1100px) translateY(var(--lift)) rotateX(calc(var(--ty)*var(--tilt)*-1deg)) rotateY(calc(var(--tx)*var(--tilt)*1deg));transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease;will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .tilt-3d.is-tilting{transition:transform .12s ease-out,box-shadow .4s ease}
 .tilt-3d:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;opacity:0;transition:opacity .4s;background:radial-gradient(circle at calc(50% + var(--tx)*40%) calc(50% + var(--ty)*40%),rgba(255,255,255,.3),transparent 55%)}
 .tilt-3d.is-tilting:after{opacity:1}
@@ -103,22 +103,24 @@
 
 /* ── 3D selection cards in the planner ────────────────────── */
 .party-grid,.duration-grid,.transport-grid,.budget-style-grid,.vibe-grid{perspective:1000px}
-.selection-card{transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.9,.25,1.2),background .25s,border-color .25s,box-shadow .35s}
-.selection-card:hover{transform:translateY(-5px) rotateX(7deg);box-shadow:0 18px 26px -18px rgba(37,62,50,.3)}
-.selection-card.is-selected{transform:translateY(-4px) rotateX(0deg);box-shadow:0 16px 28px -14px rgba(44,113,84,.38),0 3px 0 #cfe0c4}
-.selection-card:active{transform:translateY(0) scale(.98) rotateX(9deg)}
-.party-illustration,.vehicle-scene,.duration-symbol,.budget-style-card>svg{transition:transform .5s cubic-bezier(.2,.9,.25,1.3)}
-.selection-card:hover .party-illustration,.selection-card.is-selected .party-illustration{transform:translateZ(28px) scale(1.04)}
-.selection-card:hover .vehicle-scene,.selection-card.is-selected .vehicle-scene{transform:translateZ(24px)}
-.selection-card:hover .duration-symbol,.selection-card.is-selected .duration-symbol,.selection-card:hover>svg,.selection-card.is-selected>svg{transform:translateZ(22px) scale(1.08)}
-.vibe-card{transition:transform .45s cubic-bezier(.2,.9,.25,1.2),border-color .25s,box-shadow .35s}
-.vibe-card:hover{transform:translateY(-4px) rotateX(6deg)}
-.vibe-card.is-selected{transform:translateY(-3px) rotateX(0deg);box-shadow:0 0 0 2px #f8fbf3,0 0 0 3px #8fab7d,0 16px 26px -14px rgba(44,113,84,.4)}
+.selection-card{transform:perspective(1000px) translate3d(0,0,0) rotateX(0deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform;transition:transform .3s cubic-bezier(.2,.8,.2,1),background .25s,border-color .25s,box-shadow .3s}
+.selection-card:hover{transform:perspective(1000px) translate3d(0,-5px,0) rotateX(5deg);box-shadow:0 18px 26px -18px rgba(37,62,50,.3)}
+.selection-card.is-selected{transform:perspective(1000px) translate3d(0,-4px,0) rotateX(0deg);box-shadow:0 16px 28px -14px rgba(44,113,84,.38),0 3px 0 #cfe0c4}
+.selection-card:active{transform:perspective(1000px) translate3d(0,0,0) scale(.98) rotateX(4deg)}
+.party-illustration,.vehicle-scene,.duration-symbol,.budget-style-card>svg{backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.selection-card:hover .party-illustration,.selection-card.is-selected .party-illustration{transform:translate3d(0,-2px,0) scale(1.04)}
+.selection-card:hover .vehicle-scene,.selection-card.is-selected .vehicle-scene{transform:translate3d(0,-2px,0) scale(1.03)}
+.selection-card:hover .duration-symbol,.selection-card.is-selected .duration-symbol,.selection-card:hover>svg,.selection-card.is-selected>svg{transform:translate3d(0,-2px,0) scale(1.08)}
+.vibe-card{transform:perspective(1000px) translate3d(0,0,0) rotateX(0deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform;transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .3s}
+.vibe-card:hover{transform:perspective(1000px) translate3d(0,-4px,0) rotateX(4deg)}
+.vibe-card.is-selected{transform:perspective(1000px) translate3d(0,-3px,0) rotateX(0deg);box-shadow:0 0 0 2px #f8fbf3,0 0 0 3px #8fab7d,0 16px 26px -14px rgba(44,113,84,.4)}
 
 /* ── Tactile 3D buttons ───────────────────────────────────── */
-.button-green{box-shadow:0 3px 0 #1f5640,0 10px 20px -10px rgba(34,91,67,.5)}
-.button-green:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 0 #1f5640,0 16px 24px -12px rgba(34,91,67,.5)}
-.button-green:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #1f5640,0 4px 10px -6px rgba(34,91,67,.4)}
+.button{backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translate3d(0,0,0)}
+.button-green{box-shadow:0 3px 0 #1f5640,0 10px 20px -10px rgba(34,91,67,.5);will-change:transform}
+.button-green:hover:not(:disabled){transform:translate3d(0,-2px,0);box-shadow:0 5px 0 #1f5640,0 16px 24px -12px rgba(34,91,67,.5)}
+.button-green:active:not(:disabled){transform:translate3d(0,2px,0);box-shadow:0 1px 0 #1f5640,0 4px 10px -6px rgba(34,91,67,.4)}
+.filter-chip,.month-grid button,.flexible-date,.segmented-control button,.library-trip-main,.trip-style-control button,.day-tabs button,.comparison-tabs button,.vehicle-toggle button{backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translate3d(0,0,0)}
 
 @media(max-width:1020px){.hero-plane-3d{width:220px;height:156px;left:-30px}}
 @media(max-width:800px){.hero-plane-3d{width:180px;height:128px;top:10px;left:-24px}.hero-photo-caption{left:22px;bottom:26px}}
