@@ -47,7 +47,7 @@ async def lifespan(app: FastAPI):
     app.state.repository = repository
     app.state.limiter = RateLimiter()
     async with httpx.AsyncClient(
-        timeout=httpx.Timeout(18.0, connect=5.0),
+        timeout=httpx.Timeout(25.0, connect=5.0),
         limits=httpx.Limits(max_connections=10, max_keepalive_connections=5),
     ) as client:
         app.state.intelligence = TravelIntelligence(client)
@@ -116,7 +116,7 @@ async def db_error(request: Request, exc: StorageUnavailable):
 
 @app.get("/_ready", include_in_schema=False)
 async def ready():
-    """Private startup handshake; the public health check also probes PostgreSQL."""
+    """Private startup handshake; the public health check also probes Supabase."""
     return {"ready": True, "backend": "fastapi"}
 
 

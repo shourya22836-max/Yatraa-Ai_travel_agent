@@ -13,12 +13,12 @@ page.on('response',(response)=>{if(response.status()>=500)console.log('HTTP',res
 const base=process.env.TEST_BASE_URL||'http://localhost:3000';
 try {
   const health=await context.request.get(`${base}/api/health`);
-  assert.equal(health.status(),200,'FastAPI and PostgreSQL must both be ready');
+  assert.equal(health.status(),200,'FastAPI and Supabase must both be ready');
   assert.equal(health.headers()['x-roamrare-backend'],'FastAPI','The preview must use the Python backend');
   assert.equal((await health.json()).database,'connected');
   const schema=await context.request.get(`${base}/api/openapi.json`);
   assert.equal((await schema.json()).info.title,'RoamRare Travel API');
-  console.log('PASS: Same-origin gateway reaches the real FastAPI service and PostgreSQL');
+  console.log('PASS: Same-origin gateway reaches the real FastAPI service and Supabase');
   await page.goto(base,{waitUntil:'networkidle'});
   await page.evaluate(()=>document.fonts.ready);
   await page.screenshot({path:'.screenshots/home-desktop.png',fullPage:true});
@@ -26,7 +26,7 @@ try {
   assert.equal(overflow,false,'Desktop must not overflow horizontally');
   await page.getByRole('button',{name:'Save Tirthan Valley',exact:true}).click();
   await page.getByRole('button',{name:'Unsave Tirthan Valley',exact:true}).waitFor();
-  console.log('PASS: Save destination to PostgreSQL');
+  console.log('PASS: Save destination to Supabase');
   await page.waitForTimeout(1200);
   await page.screenshot({path:'.screenshots/hero-simplified.png'});
   await page.getByRole('button',{name:'Plan a trip',exact:false}).first().click();

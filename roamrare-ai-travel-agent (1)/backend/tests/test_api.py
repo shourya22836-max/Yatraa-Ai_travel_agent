@@ -21,7 +21,7 @@ class ApiTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.settings = patch.dict(
-            os.environ, {"OPENAI_API_KEY": "", "ROAMRARE_COOKIE_SECURE": "true", "ROAMRARE_PUBLIC_ORIGIN": ""}
+            os.environ, {"OPENROUTER_API_KEY": "", "ROAMRARE_COOKIE_SECURE": "true", "ROAMRARE_PUBLIC_ORIGIN": ""}
         )
         cls.settings.start()
         cls.client = TestClient(app, base_url="https://testserver")
@@ -54,7 +54,10 @@ class ApiTests(unittest.TestCase):
             self.client.get("/api/destinations", params={"tag": "beaches"}).json()[0]["id"], "agonda"
         )
         self.assertEqual(self.client.get("/api/destinations/no-such-place").status_code, 404)
-        self.assertFalse(self.client.get("/api/recommendations").json()["aiAvailable"])
+        caps = self.client.get("/api/recommendations").json()
+        self.assertFalse(caps["aiAvailable"])
+        self.assertEqual(caps["provider"], "openrouter")
+        self.assertEqual(caps["orchestrator"], "langgraph")
 
     def test_saved_place_idempotency_and_isolation(self):
         for _ in range(2):

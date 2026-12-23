@@ -232,6 +232,8 @@ class Deleted(Model):
 
 class Capabilities(Model):
     ai_available: bool
+    provider: Literal["openrouter"] = "openrouter"
+    orchestrator: Literal["langgraph"] = "langgraph"
     providers_connected: list[str] = Field(default_factory=list)
 
 

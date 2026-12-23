@@ -1,4 +1,4 @@
-"""A narrow async repository for the existing Drizzle/PostgreSQL schema.
+"""A narrow async repository for the Supabase database tables.
 
 Only predefined operations travel over private process pipes. The worker is not a
 second HTTP API. Session scoping is enforced again at the database boundary.
