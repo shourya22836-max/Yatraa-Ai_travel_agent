@@ -27,3 +27,9 @@ create index if not exists roam_trips_session_idx
 -- using SUPABASE_SERVICE_ROLE_KEY via the private storage worker.
 alter table public.roam_saved_destinations enable row level security;
 alter table public.roam_trips enable row level security;
+
+-- Ensure the server-side service_role has table access (some Supabase projects
+-- do not grant default privileges on tables created in the SQL Editor).
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table public.roam_saved_destinations to service_role;
+grant select, insert, update, delete on table public.roam_trips to service_role;
