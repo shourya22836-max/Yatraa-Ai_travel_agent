@@ -54,14 +54,81 @@ class PlanningTests(unittest.TestCase):
         self.assertIsNone(c.road_distance)
         self.assertFalse(c.arrival_included)
         for days in (1, 2, 4, 8, 14):
-            plan = itinerary_for(BY_ID["gurez"], Preferences(days=days))
+            plan = itinerary_for(BY_ID["gurez"], Preferences(days=days, startCity="Srinagar", transport="Car"))
             self.assertEqual(len(plan.days), days)
+            self.assertTrue(all(len(day.activities) >= 4 for day in plan.days))
+            self.assertEqual(plan.days[0].activities[0].kind, "transport")
+            self.assertEqual(plan.days[-1].activities[-1].kind, "return")
+            self.assertTrue(
+                all(a.time_slot and a.duration_minutes > 0 for day in plan.days for a in day.activities)
+            )
             self.assertTrue(
                 all(
-                    [a.time for a in day.activities] == ["Morning", "Afternoon", "Evening"]
+                    [a.time for a in day.activities][0] == "Morning"
+                    and [a.time for a in day.activities][-1] == "Evening"
                     for day in plan.days
                 )
             )
+
+    def test_couple_scaling_two_day_flow_transport_and_practical_budget(self):
+        solo = budget_for(
+            BY_ID["tirthan"],
+            Preferences(party="Solo", travellers=1, days=2, startCity="Delhi", transport="Train", style="budget"),
+        )
+        couple = budget_for(
+            BY_ID["tirthan"],
+            Preferences(party="Couple", travellers=2, days=2, startCity="Delhi", transport="Train", style="budget"),
+        )
+        # Linear per-person modes (Train/Bus/Flight) double cleanly from 1 person (X) to Couple (2X).
+        self.assertEqual(couple.local_total, solo.local_total * 2)
+        self.assertEqual(couple.arrival, solo.arrival * 2)
+        self.assertEqual(couple.total, solo.total * 2)
+        self.assertEqual(couple.per_person_total, solo.total)
+        self.assertGreaterEqual(couple.practical_budget_total, couple.total)
+        self.assertEqual(couple.buffer_amount, couple.practical_budget_total - couple.total)
+        self.assertEqual(len(couple.transport_options), 5)
+        self.assertIn("2 ×", couple.scaling_note)
+        self.assertIn("Couple", couple.scaling_note)
+
+        # Shared-vehicle mode (Car) doubles local costs while sharing 1 car between 2 people.
+        solo_car = budget_for(
+            BY_ID["tirthan"],
+            Preferences(party="Solo", travellers=1, days=2, startCity="Delhi", transport="Car", style="balanced"),
+        )
+        couple_car = budget_for(
+            BY_ID["tirthan"],
+            Preferences(party="Couple", travellers=2, days=2, startCity="Delhi", transport="Car", style="balanced"),
+        )
+        self.assertEqual(couple_car.local_total, solo_car.local_total * 2)
+        self.assertEqual(couple_car.arrival, solo_car.arrival)
+        self.assertEqual(couple_car.vehicle_count, 1)
+        self.assertIn("sharing 1 car", couple_car.scaling_note)
+
+        # Complete 2-day couple itinerary covers transport -> residency -> all 4 stops -> return home.
+        plan = itinerary_for(
+            BY_ID["tirthan"],
+            Preferences(
+                party="Couple",
+                travellers=2,
+                days=2,
+                dateMode="month",
+                month="April",
+                startCity="Delhi",
+                transport="Train",
+                style="balanced",
+                budget=25000,
+            ),
+        )
+        self.assertEqual(plan.season_fit, "ideal")
+        self.assertEqual(plan.best_season, BY_ID["tirthan"].season)
+        self.assertTrue(plan.residency_name)
+        self.assertGreater(plan.residency_nightly_total, 0)
+        self.assertEqual(plan.days[0].activities[0].kind, "transport")
+        self.assertEqual(plan.days[0].activities[1].kind, "stay")
+        self.assertEqual(plan.days[1].activities[-1].kind, "return")
+        explored = [a.place for day in plan.days for a in day.activities if a.kind == "explore"]
+        self.assertEqual(len(explored), 4)
+        self.assertEqual(set(explored), {s.name for s in BY_ID["tirthan"].stops})
 
     def test_all_parameters_shape_itinerary_and_ranking(self):
         # Typed startCity scores proximity without requiring browser GPS coordinates.

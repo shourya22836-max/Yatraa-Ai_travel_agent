@@ -55,8 +55,23 @@ export interface TripActivity {
   lng: number;
   distance: number;
   travelMinutes: number;
+  timeSlot?: string;
+  durationMinutes?: number;
+  kind?: "transport" | "stay" | "explore" | "food" | "leisure" | "return";
+  costEstimate?: number;
 }
 export interface TripDay { day: number; title: string; activities: TripActivity[]; estimate: number }
+export interface TransportEstimate {
+  mode: "Bike" | "Car" | "Bus" | "Train" | "Flight";
+  total: number;
+  perPerson: number;
+  vehicleCount?: number | null;
+  fuel: number;
+  tolls: number;
+  oneWayHours?: number | null;
+  summary: string;
+  recommended: boolean;
+}
 export interface BudgetBreakdown {
   accommodation: number;
   food: number;
@@ -68,8 +83,39 @@ export interface BudgetBreakdown {
   fuel: number;
   tolls: number;
   arrivalIncluded: boolean;
+  perPersonDaily?: number;
+  perPersonLocal?: number;
+  perPersonArrival?: number;
+  perPersonTotal?: number;
+  localTotal?: number;
+  accommodationPerPerson?: number;
+  foodPerPerson?: number;
+  experiencesPerPerson?: number;
+  localTransportPerPerson?: number;
+  transportMode?: string;
+  recommendedTransport?: string;
+  vehicleCount?: number | null;
+  oneWayHours?: number | null;
+  practicalBudgetPerPerson?: number;
+  practicalBudgetTotal?: number;
+  bufferAmount?: number;
+  scalingNote?: string;
+  transportOptions?: TransportEstimate[];
 }
-export interface Itinerary { days: TripDay[]; budget: BudgetBreakdown; note: string; mode?: "curated" | "ai-assisted" }
+export interface Itinerary {
+  days: TripDay[];
+  budget: BudgetBreakdown;
+  note: string;
+  mode?: "curated" | "ai-assisted";
+  bestSeason?: string;
+  seasonFit?: "ideal" | "off-peak" | "flexible";
+  seasonNote?: string;
+  residencyName?: string;
+  residencyNightlyTotal?: number;
+  residencyNightlyPerPerson?: number;
+  transportSummary?: string;
+  practicalBudgetNote?: string;
+}
 export interface SavedTrip {
   id: string;
   destinationId: string;

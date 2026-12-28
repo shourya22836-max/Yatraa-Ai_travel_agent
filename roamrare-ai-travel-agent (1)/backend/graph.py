@@ -33,6 +33,7 @@ from .planning import (
     rank,
     recommended_transport,
     rupees,
+    season_summary,
     travel_window_label,
 )
 
@@ -204,6 +205,9 @@ def build_graphs(agent: TravelIntelligence):
                         destination=d,
                         estimate=costs[d.id].total,
                         arrival_included=costs[d.id].arrival_included,
+                        budget_detail=costs[d.id],
+                        season_fit=season_summary(d, p)[0],  # type: ignore[arg-type]
+                        season_note=season_summary(d, p)[1],
                     )
                     for d in ordered[:4]
                 ],
@@ -244,19 +248,27 @@ def build_graphs(agent: TravelIntelligence):
                 "Personalize the provided day-by-day guide using EVERY traveler parameter: "
                 "party type, travellers count, duration, exact dates or month, interests, starting city/origin, "
                 "transport mode, total budget, and comfort style (budget/balanced/premium). "
+                "Keep the full start-to-end flow: outbound transport with cost/time, residency check-in, "
+                "each place explored with how much time it takes, local meals, and final-day checkout and return transport. "
+                "Mention the single-person vs group cost logic and best season where natural. "
                 "Use only supplied places, local food, activities, and stay types. "
                 "Never claim bookings, confirmed services, live fares, or exact travel times. "
                 "Never invent hotels, restaurants, admission fees, or permit rules. Preserve seasonal and safety cautions. "
-                'Return JSON only: {"days":[{"day":1,"title":"short day title","activities":[{"id":"existing activity ID","title":"short activity title","description":"one or two helpful sentences"}]}]}. '
-                "Retain every day and exactly its three original activity IDs. Do not change costs or coordinates."
+                'Return JSON only: {"days":[{"day":1,"title":"short day title","activities":[{"id":"existing activity ID","title":"short activity title","description":"one to three helpful sentences"}]}]}. '
+                "Retain every day and ALL of its original activity IDs exactly. Do not change costs, durations, time slots, or coordinates."
             ),
             {
                 "parameters": _all_parameters_summary(p),
                 "computedBudgetINR": base.budget.wire(),
+                "bestSeason": base.best_season,
+                "seasonNote": base.season_note,
+                "residencyName": base.residency_name,
+                "transportSummary": base.transport_summary,
+                "practicalBudgetNote": base.practical_budget_note,
                 "destination": d.wire(),
                 "days": [day.wire() for day in base.days],
             },
-            700 + p.days * 420,
+            900 + p.days * 650,
         )
         return {"proposal": _extract_json(raw)}
 
@@ -282,7 +294,7 @@ def build_graphs(agent: TravelIntelligence):
                 if (
                     item["day"] != day.day
                     or not isinstance(item["activities"], list)
-                    or len(item["activities"]) != 3
+                    or len(item["activities"]) != len(day.activities)
                 ):
                     return {"result": base}
                 rewritten = {a["id"]: a for a in item["activities"]}
@@ -431,12 +443,15 @@ def build_graphs(agent: TravelIntelligence):
             )
         else:
             origin = f" from {p.start_city}" if p.start_city else ""
-            places = [
-                f"{d.name}, {d.region} — {d.tagline} "
-                f"A {p.days}-day {p.style} trip for {p.travellers} ({p.party.lower()}){origin} via {p.transport} "
-                f"is roughly {rupees(budget_for(d, p).total)} ({travel_window_label(p)}). Best season: {d.season}."
-                for d in matches
-            ]
+            places = []
+            for d in matches:
+                b = budget_for(d, p)
+                places.append(
+                    f"{d.name}, {d.region} — {d.tagline} "
+                    f"1 person ({p.days}d): ~{rupees(b.per_person_total)} | "
+                    f"{p.travellers} ({p.party.lower()}){origin} via {b.transport_mode}: ~{rupees(b.total)} "
+                    f"(practical budget: ~{rupees(b.practical_budget_total)}). Best season: {d.season}."
+                )
             reply = (
                 "Two places tailored to your preferences:\n\n"
                 + "\n\n".join(places)

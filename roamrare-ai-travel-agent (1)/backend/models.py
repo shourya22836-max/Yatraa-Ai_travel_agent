@@ -110,6 +110,18 @@ class Destination(Coordinates):
     stops: list[Stop] = Field(min_length=1)
 
 
+class TransportEstimate(Model):
+    mode: Literal["Bike", "Car", "Bus", "Train", "Flight"]
+    total: int
+    per_person: int
+    vehicle_count: int | None = None
+    fuel: int = 0
+    tolls: int = 0
+    one_way_hours: float | None = None
+    summary: str = ""
+    recommended: bool = False
+
+
 class Budget(Model):
     accommodation: int
     food: int
@@ -121,6 +133,24 @@ class Budget(Model):
     fuel: int
     tolls: int
     arrival_included: bool
+    per_person_daily: int = 0
+    per_person_local: int = 0
+    per_person_arrival: int = 0
+    per_person_total: int = 0
+    local_total: int = 0
+    accommodation_per_person: int = 0
+    food_per_person: int = 0
+    experiences_per_person: int = 0
+    local_transport_per_person: int = 0
+    transport_mode: str = ""
+    recommended_transport: str = ""
+    vehicle_count: int | None = None
+    one_way_hours: float | None = None
+    practical_budget_per_person: int = 0
+    practical_budget_total: int = 0
+    buffer_amount: int = 0
+    scaling_note: str = ""
+    transport_options: list[TransportEstimate] = Field(default_factory=list)
 
 
 class Activity(Coordinates):
@@ -131,6 +161,10 @@ class Activity(Coordinates):
     place: str
     distance: int
     travel_minutes: int
+    time_slot: str = ""
+    duration_minutes: int = 0
+    kind: Literal["transport", "stay", "explore", "food", "leisure", "return"] | None = None
+    cost_estimate: int = 0
 
 
 class Day(Model):
@@ -145,6 +179,14 @@ class Itinerary(Model):
     budget: Budget
     note: str
     mode: Mode = "curated"
+    best_season: str = ""
+    season_fit: Literal["ideal", "off-peak", "flexible"] = "flexible"
+    season_note: str = ""
+    residency_name: str = ""
+    residency_nightly_total: int = 0
+    residency_nightly_per_person: int = 0
+    transport_summary: str = ""
+    practical_budget_note: str = ""
 
 
 class Trip(Model):
@@ -201,6 +243,9 @@ class Match(Model):
     destination: Destination
     estimate: int
     arrival_included: bool
+    budget_detail: Budget | None = None
+    season_fit: Literal["ideal", "off-peak", "flexible"] = "flexible"
+    season_note: str = ""
 
 
 class Recommendations(Model):

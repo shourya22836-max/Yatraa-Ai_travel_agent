@@ -127,3 +127,4 @@
 @media(max-width:600px){.hero-surprise{font-size:11px}.hero-plane-3d{width:136px;height:96px;top:0;left:-11px}.hero-photo-caption{font-size:20px;left:19px;bottom:28px}}
 @media(prefers-reduced-motion:reduce){.takeoff-layer{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}html{scroll-behavior:auto}}
+
