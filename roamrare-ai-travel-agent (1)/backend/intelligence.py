@@ -88,7 +88,7 @@ class TravelIntelligence:
                             },
                         ],
                         "max_tokens": min(6500, tokens),
-                        "temperature": 0.4,
+                        "temperature": 0.5,
                     },
                 )
                 result.raise_for_status()
