@@ -20,7 +20,7 @@ from .models import (
 )
 
 DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
-DEFAULT_MODEL = "openai/gpt-4.1"
+DEFAULT_MODEL = "openai/gpt-4.1-mini"
 
 
 class TravelIntelligence:
