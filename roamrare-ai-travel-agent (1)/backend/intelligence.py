@@ -33,7 +33,16 @@ class TravelIntelligence:
         self.app_name = os.environ.get("OPENROUTER_APP_NAME", "").strip() or "RoamRare"
         self.recommendation_graph, self.itinerary_graph, self.chat_graph = build_graphs(self)
 
-    async def _ask(self, instructions: str, data: dict[str, Any], tokens: int = 900) -> str | None:
+    async def _ask(
+        self,
+        instructions: str,
+        data: dict[str, Any],
+        tokens: int = 900,
+        *,
+        temperature: float = 0.35,
+        json_mode: bool = False,
+        timeout_seconds: float = 22.0,
+    ) -> str | None:
         if not self.key:
             return None
 
@@ -41,7 +50,7 @@ class TravelIntelligence:
         if self.site_url:
             headers["HTTP-Referer"] = self.site_url
 
-        payload = {
+        payload: dict[str, Any] = {
             "model": self.model,
             "messages": [
                 {
@@ -51,17 +60,27 @@ class TravelIntelligence:
                 {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
             ],
             "max_tokens": min(6500, tokens),
-            "temperature": 0.4,
+            "temperature": temperature,
         }
+        if json_mode:
+            payload["response_format"] = {"type": "json_object"}
+
+        async def send(body: dict[str, Any]) -> httpx.Response:
+            response = await self.http.post(f"{self.base_url}/chat/completions", headers=headers, json=body)
+            response.raise_for_status()
+            return response
 
         try:
-            async with asyncio.timeout(25):
-                response = await self.http.post(
-                    f"{self.base_url}/chat/completions",
-                    headers=headers,
-                    json=payload,
-                )
-                response.raise_for_status()
+            async with asyncio.timeout(timeout_seconds):
+                try:
+                    response = await send(payload)
+                except httpx.HTTPStatusError as exc:
+                    # Some OpenRouter models reject response_format; retry once cleanly without it.
+                    if json_mode and exc.response.status_code in (400, 422):
+                        payload.pop("response_format", None)
+                        response = await send(payload)
+                    else:
+                        raise
                 content = response.json()["choices"][0]["message"]["content"]
         except (httpx.HTTPError, TimeoutError, KeyError, IndexError, TypeError, ValueError):
             # Fall back to curated planning when the provider is offline or returns unexpected JSON.

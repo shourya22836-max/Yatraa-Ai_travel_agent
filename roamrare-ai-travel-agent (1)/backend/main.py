@@ -47,7 +47,7 @@ async def lifespan(app: FastAPI):
     app.state.repository = repository
     app.state.limiter = RateLimiter()
     async with httpx.AsyncClient(
-        timeout=httpx.Timeout(25.0, connect=5.0),
+        timeout=httpx.Timeout(30.0, connect=5.0),
         limits=httpx.Limits(max_connections=10, max_keepalive_connections=5),
     ) as client:
         app.state.intelligence = TravelIntelligence(client)

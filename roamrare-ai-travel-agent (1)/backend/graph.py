@@ -46,6 +46,7 @@ class RecommendationState(TypedDict, total=False):
     ranked: list[Destination]
     costs: dict[str, Budget]
     ai_ids: list[str]
+    ai_analysis: str
     mode: Mode
     result: Recommendations
 
@@ -54,6 +55,7 @@ class ItineraryState(TypedDict, total=False):
     destination: Destination
     preferences: Preferences
     base: Itinerary
+    analysis: dict[str, Any] | None
     proposal: Any
     result: Itinerary
 
@@ -66,10 +68,16 @@ class ChatState(TypedDict, total=False):
     result: ChatReply
 
 
-def _extract_json(text: str | None) -> Any:
+def _strip_thinking(text: str | None) -> str:
     if not text:
+        return ""
+    return re.sub(r"<think>[\s\S]*?</think>", "", text, flags=re.IGNORECASE).strip()
+
+
+def _extract_json(text: str | None) -> Any:
+    cleaned = _strip_thinking(text)
+    if not cleaned:
         return None
-    cleaned = text.strip()
     cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=re.IGNORECASE).strip()
     try:
         return json.loads(cleaned)
@@ -105,6 +113,59 @@ def _all_parameters_summary(p: Preferences) -> dict[str, Any]:
     }
 
 
+def _catalog_analysis_payload(d: Destination, p: Preferences, cost: Budget) -> dict[str, Any]:
+    month = effective_month(p)
+    fit, season_note = season_summary(d, p)
+    return {
+        "id": d.id,
+        "name": d.name,
+        "region": d.region,
+        "tagline": d.tagline,
+        "description": d.description,
+        "tags": d.tags,
+        "activities": d.activities,
+        "food": d.food,
+        "stay": d.stay,
+        "premiumStay": d.premium_stay,
+        "crowd": d.crowd,
+        "crowdNote": d.crowd_note,
+        "season": d.season,
+        "months": d.months,
+        "seasonFit": fit,
+        "seasonNote": season_note,
+        "matchesSelectedMonth": (month in d.months) if month else None,
+        "access": d.access,
+        "caution": d.caution,
+        "perPersonTotalINR": cost.per_person_total,
+        "estimatedGroupCostINR": cost.total,
+        "practicalBudgetTotalINR": cost.practical_budget_total,
+        "bufferINR": cost.buffer_amount,
+        "withinBudget": cost.total <= p.budget,
+        "fitsPracticalBudget": cost.practical_budget_total <= p.budget,
+        "scalingNote": cost.scaling_note,
+        "roadDistanceKm": cost.road_distance,
+        "arrivalIncluded": cost.arrival_included,
+        "chosenTransport": cost.transport_mode,
+        "chosenTransportCostINR": cost.arrival,
+        "oneWayHours": cost.one_way_hours,
+        "suggestedTransport": (
+            recommended_transport(cost.road_distance)
+            if p.transport == "Recommend for me"
+            else p.transport
+        ),
+        "allTransportOptions": [
+            {
+                "mode": opt.mode,
+                "totalINR": opt.total,
+                "perPersonINR": opt.per_person,
+                "oneWayHours": opt.one_way_hours,
+                "recommended": opt.recommended,
+            }
+            for opt in cost.transport_options
+        ],
+    }
+
+
 def _extract_mentioned_ids(text: str) -> list[str]:
     lower = text.casefold()
     found = [d.id for d in DESTINATIONS if d.name.casefold() in lower]
@@ -130,54 +191,52 @@ def build_graphs(agent: TravelIntelligence):
     async def rec_ai_node(state: RecommendationState) -> dict[str, Any]:
         p = state["preferences"]
         costs = state["costs"]
-        month = effective_month(p)
         raw = await agent._ask(
             (
-                "Rank only the supplied India destination IDs for this traveler. "
-                "Account for EVERY parameter provided: party type, number of travellers, trip duration, "
-                "dates/month season match, interests, starting city/coordinates distance, requested destination, "
-                "transport mode, total budget, and comfort style. "
-                "Return ONLY a JSON array of four distinct IDs from the catalog. "
-                "Never invent places, prices, or availability."
+                "You are RoamRare's senior India travel analyst. Deeply evaluate EVERY supplied catalog destination "
+                "against ALL traveler parameters: party type & pace, number of travellers, trip duration (penalize remote "
+                "multi-leg trips for short 1–2 day escapes), exact dates/month season match, interests, starting city "
+                "distance & transport feasibility (compare allTransportOptions travel hours and cost), single-person vs "
+                "group cost scaling, practical budget fit (including buffer), stay style, crowd comfort, permits, and safety cautions. "
+                'Return ONLY a JSON object: {"analysis":"2-3 crisp sentences comparing the best trade-offs for this exact trip","rankedIds":["id1","id2","id3","id4"],"reasons":{"id1":"one concrete reason grounded in the data"}}. '
+                "Use only supplied distinct catalog IDs. Never invent destinations, prices, live fares, or availability."
             ),
             {
                 "parameters": _all_parameters_summary(p),
-                "catalog": [
-                    {
-                        "id": d.id,
-                        "name": d.name,
-                        "region": d.region,
-                        "tags": d.tags,
-                        "crowd": d.crowd,
-                        "months": d.months,
-                        "matchesSelectedMonth": (month in d.months) if month else None,
-                        "caution": d.caution,
-                        "estimatedGroupCostINR": costs[d.id].total,
-                        "withinBudget": costs[d.id].total <= p.budget,
-                        "roadDistanceKm": costs[d.id].road_distance,
-                        "arrivalIncluded": costs[d.id].arrival_included,
-                        "suggestedTransport": (
-                            recommended_transport(costs[d.id].road_distance)
-                            if p.transport == "Recommend for me"
-                            else p.transport
-                        ),
-                    }
-                    for d in DESTINATIONS
-                ],
+                "catalog": [_catalog_analysis_payload(d, p, costs[d.id]) for d in DESTINATIONS],
             },
+            900,
+            temperature=0.15,
+            json_mode=True,
+            timeout_seconds=18.0,
         )
         parsed = _extract_json(raw)
-        if isinstance(parsed, list):
-            ids = list(dict.fromkeys(x for x in parsed if isinstance(x, str) and x in BY_ID))
-            if len(ids) >= 3:
-                return {"ai_ids": ids, "mode": "ai-assisted"}
-        return {"ai_ids": [], "mode": "curated"}
+        raw_ids: list[Any] = []
+        analysis_parts: list[str] = []
+        if isinstance(parsed, dict):
+            if isinstance(parsed.get("rankedIds"), list):
+                raw_ids = parsed["rankedIds"]
+            summary = parsed.get("analysis")
+            if isinstance(summary, str) and summary.strip():
+                analysis_parts.append(summary.strip()[:450])
+            reasons = parsed.get("reasons")
+            if isinstance(reasons, dict) and raw_ids and isinstance(raw_ids[0], str):
+                top_reason = reasons.get(raw_ids[0])
+                if isinstance(top_reason, str) and top_reason.strip():
+                    analysis_parts.append(f"Top pick: {top_reason.strip()[:220]}")
+        elif isinstance(parsed, list):
+            raw_ids = parsed
+        ids = list(dict.fromkeys(x for x in raw_ids if isinstance(x, str) and x in BY_ID))
+        if len(ids) >= 3:
+            return {"ai_ids": ids, "ai_analysis": " ".join(analysis_parts), "mode": "ai-assisted"}
+        return {"ai_ids": [], "ai_analysis": "", "mode": "curated"}
 
     def rec_finalize_node(state: RecommendationState) -> dict[str, Any]:
         p = state["preferences"]
         ordered = state["ranked"]
         costs = state["costs"]
         ai_ids = state.get("ai_ids") or []
+        ai_analysis = (state.get("ai_analysis") or "").strip()
         mode: Mode = state.get("mode", "curated")
         if len(ai_ids) >= 3:
             ordered = [BY_ID[x] for x in ai_ids] + [d for d in ordered if d.id not in ai_ids]
@@ -187,14 +246,15 @@ def build_graphs(agent: TravelIntelligence):
             f"Matched for {p.party.lower()} ({p.travellers}), {p.days} day{'s' if p.days != 1 else ''}, "
             f"{travel_window_label(p)}, {p.transport}, {p.style} style, {rupees(p.budget)} budget, {interests_label}."
         )
+        prefix = f"AI analysis via OpenRouter & LangGraph: {ai_analysis} " if mode == "ai-assisted" and ai_analysis else ""
         if meets_location:
             note = (
-                f"{summary} Crowd levels and costs are estimates, not live measurements or booking quotes."
+                f"{prefix}{summary} Crowd levels and costs are estimates, not live measurements or booking quotes."
             )
         else:
             note = (
                 f"Our current guide covers selected places in India, not “{p.destination}”. "
-                f"These are alternatives based on your other preferences. {summary}"
+                f"These are alternatives based on your other preferences. {prefix}{summary}"
             )
         if any(not costs[d.id].arrival_included for d in ordered[:4]):
             note += " Arrival/return travel is excluded because the starting city could not be mapped."
@@ -234,47 +294,105 @@ def build_graphs(agent: TravelIntelligence):
     # 2. Itinerary Graph
     # ------------------------------------------------------------------
     def itin_base_node(state: ItineraryState) -> dict[str, Any]:
-        return {"base": itinerary_for(state["destination"], state["preferences"]), "proposal": None}
+        return {
+            "base": itinerary_for(state["destination"], state["preferences"]),
+            "analysis": None,
+            "proposal": None,
+        }
 
     def itin_route(state: ItineraryState) -> str:
-        return "openrouter_personalize" if agent.key else "finalize_itinerary"
+        return "openrouter_analyze" if agent.key else "finalize_itinerary"
 
-    async def itin_ai_node(state: ItineraryState) -> dict[str, Any]:
+    async def itin_analyze_node(state: ItineraryState) -> dict[str, Any]:
         d = state["destination"]
         p = state["preferences"]
         base = state["base"]
         raw = await agent._ask(
             (
-                "Personalize the provided day-by-day guide using EVERY traveler parameter: "
-                "party type, travellers count, duration, exact dates or month, interests, starting city/origin, "
-                "transport mode, total budget, and comfort style (budget/balanced/premium). "
-                "Keep the full start-to-end flow: outbound transport with cost/time, residency check-in, "
-                "each place explored with how much time it takes, local meals, and final-day checkout and return transport. "
-                "Mention the single-person vs group cost logic and best season where natural. "
-                "Use only supplied places, local food, activities, and stay types. "
-                "Never claim bookings, confirmed services, live fares, or exact travel times. "
-                "Never invent hotels, restaurants, admission fees, or permit rules. Preserve seasonal and safety cautions. "
-                'Return JSON only: {"days":[{"day":1,"title":"short day title","activities":[{"id":"existing activity ID","title":"short activity title","description":"one to three helpful sentences"}]}]}. '
-                "Retain every day and ALL of its original activity IDs exactly. Do not change costs, durations, time slots, or coordinates."
+                "You are RoamRare's senior trip strategist. Perform a deep pre-planning analysis using EVERY traveler "
+                "parameter and ONLY the supplied destination facts and server-computed figures. "
+                "Cover: (1) pacing & party dynamics for this exact group size and duration, "
+                "(2) door-to-door transport logistics, fatigue/rest breaks, and how the chosen mode compares to alternatives in transportOptions, "
+                "(3) exact 1-person vs group budget scaling, shared-vehicle savings if applicable, and practical budget buffer advice, "
+                "(4) seasonal/weather suitability and practical packing cues, and (5) safety/permit reminders. "
+                'Return ONLY a JSON object: {"pacingStrategy":"1-2 sentences","transportLogistics":"1-2 sentences","budgetAdvice":"1-2 sentences","seasonWeatherNote":"1 sentence","safetyReminders":"1 sentence","dayFocus":[{"day":1,"focus":"short angle for this day"}]}. '
+                "Never invent hotels, restaurants, live fares, opening hours, or bookings."
             ),
             {
                 "parameters": _all_parameters_summary(p),
                 "computedBudgetINR": base.budget.wire(),
                 "bestSeason": base.best_season,
+                "seasonFit": base.season_fit,
                 "seasonNote": base.season_note,
                 "residencyName": base.residency_name,
+                "residencyNightlyTotalINR": base.residency_nightly_total,
+                "residencyNightlyPerPersonINR": base.residency_nightly_per_person,
+                "transportSummary": base.transport_summary,
+                "practicalBudgetNote": base.practical_budget_note,
+                "destination": d.wire(),
+                "stopCount": len(d.stops),
+                "daysOutline": [
+                    {"day": day.day, "title": day.title, "stops": [a.place for a in day.activities if a.kind == "explore"]}
+                    for day in base.days
+                ],
+            },
+            750,
+            temperature=0.2,
+            json_mode=True,
+            timeout_seconds=13.0,
+        )
+        parsed = _extract_json(raw)
+        if isinstance(parsed, dict) and any(
+            isinstance(parsed.get(k), str) and parsed[k].strip()
+            for k in ("pacingStrategy", "transportLogistics", "budgetAdvice")
+        ):
+            return {"analysis": parsed}
+        return {"analysis": None}
+
+    async def itin_ai_node(state: ItineraryState) -> dict[str, Any]:
+        d = state["destination"]
+        p = state["preferences"]
+        base = state["base"]
+        analysis = state.get("analysis")
+        raw = await agent._ask(
+            (
+                "Personalize the provided day-by-day travel guide with deep, practical, locally grounded writing. "
+                "Apply the supplied strategyAnalysis and account for EVERY traveler parameter: party type, travellers count, "
+                "duration, exact dates or month, interests, starting city/origin, transport mode, total budget, and comfort style. "
+                "Keep the full start-to-end flow: outbound transport (distance, transit time, round-trip & per-person cost, last-mile access), "
+                "residency check-in (stay type and nightly group/per-person cost), each place explored with realistic time spent, "
+                "regional meal suggestions, transfer pacing between stops, seasonal/weather & safety reminders, and final-day checkout and return transport. "
+                "Weave in the single-person (X) vs group (N×X) cost logic and practical budget buffer naturally where helpful. "
+                "Use ONLY supplied places, local food, activities, stay types, and server-computed costs/durations. "
+                "Never claim bookings, confirmed services, live fares, or guaranteed travel times. "
+                "Never invent hotels, restaurants, admission fees, or permit rules. Preserve all safety and permit cautions. "
+                'Return ONLY JSON: {"days":[{"day":1,"title":"short evocative day title","activities":[{"id":"existing activity ID","title":"short clear activity title","description":"2-4 concrete, practical, well-paced sentences"}]}]}. '
+                "Retain every day and ALL of its original activity IDs exactly. Do not change costs, durations, time slots, or coordinates."
+            ),
+            {
+                "parameters": _all_parameters_summary(p),
+                "strategyAnalysis": analysis,
+                "computedBudgetINR": base.budget.wire(),
+                "bestSeason": base.best_season,
+                "seasonNote": base.season_note,
+                "residencyName": base.residency_name,
+                "residencyNightlyTotalINR": base.residency_nightly_total,
                 "transportSummary": base.transport_summary,
                 "practicalBudgetNote": base.practical_budget_note,
                 "destination": d.wire(),
                 "days": [day.wire() for day in base.days],
             },
-            900 + p.days * 650,
+            1000 + p.days * 700,
+            temperature=0.35,
+            json_mode=True,
+            timeout_seconds=20.0,
         )
         return {"proposal": _extract_json(raw)}
 
     def itin_finalize_node(state: ItineraryState) -> dict[str, Any]:
         base = state["base"]
         proposal = state.get("proposal")
+        analysis = state.get("analysis")
         if (
             not isinstance(proposal, dict)
             or not isinstance(proposal.get("days"), list)
@@ -303,23 +421,32 @@ def build_graphs(agent: TravelIntelligence):
                 day.title = text(item["title"], 100)
                 for activity in day.activities:
                     activity.title = text(rewritten[activity.id]["title"], 120)
-                    activity.description = text(rewritten[activity.id]["description"], 900)
+                    activity.description = text(rewritten[activity.id]["description"], 1200)
         except (TypeError, ValueError, KeyError):
             return {"result": base}
         enriched.mode = "ai-assisted"
-        enriched.note = "AI-assisted writing via OpenRouter & LangGraph. " + base.note
+        insight_bits = []
+        if isinstance(analysis, dict):
+            for key in ("pacingStrategy", "transportLogistics", "budgetAdvice"):
+                val = analysis.get(key)
+                if isinstance(val, str) and val.strip():
+                    insight_bits.append(val.strip()[:280])
+        insight_prefix = f"Strategy insight: {' '.join(insight_bits)} " if insight_bits else ""
+        enriched.note = "AI-assisted writing via OpenRouter & LangGraph. " + insight_prefix + base.note
         return {"result": enriched}
 
     itin_builder = StateGraph(ItineraryState)
     itin_builder.add_node("build_base_plan", itin_base_node)
+    itin_builder.add_node("openrouter_analyze", itin_analyze_node)
     itin_builder.add_node("openrouter_personalize", itin_ai_node)
     itin_builder.add_node("finalize_itinerary", itin_finalize_node)
     itin_builder.add_edge(START, "build_base_plan")
     itin_builder.add_conditional_edges(
         "build_base_plan",
         itin_route,
-        {"openrouter_personalize": "openrouter_personalize", "finalize_itinerary": "finalize_itinerary"},
+        {"openrouter_analyze": "openrouter_analyze", "finalize_itinerary": "finalize_itinerary"},
     )
+    itin_builder.add_edge("openrouter_analyze", "openrouter_personalize")
     itin_builder.add_edge("openrouter_personalize", "finalize_itinerary")
     itin_builder.add_edge("finalize_itinerary", END)
 
@@ -343,34 +470,31 @@ def build_graphs(agent: TravelIntelligence):
         current = state["current"]
         ai = await agent._ask(
             (
-                "You are RoamRare, a thoughtful India travel companion. Answer in plain text, under 160 words. "
-                "Tailor your answer to ALL traveler parameters (party, travellers, days, dates/month, interests, "
-                "starting city, transport, budget, style), the current destination, recent conversation, and the India catalog. "
-                "Do not claim verified prices, live crowd counts, availability, or bookings. "
-                "All costs are planning estimates. Disclose coverage limits and applicable permit/access cautions. "
+                "You are RoamRare, a thoughtful, analytical India travel advisor. Answer in plain text, under 220 words, "
+                "using crisp short paragraphs or simple '-' bullets when comparing options. "
+                "Ground every answer in ALL traveler parameters (party, travellers, days, dates/month, interests, "
+                "starting city, transport, budget, style), the current destination, recent history, and the supplied catalog. "
+                "When relevant, explicitly analyze: 1-person (X) vs group (N×X) cost scaling, chosen transport cost & travel time "
+                "versus cheaper/faster options in allTransportOptions, practical budget with buffer, best season match, "
+                "residency type, and specific permit/weather/safety cautions. "
+                "Do not invent places, hotels, restaurants, verified prices, live crowd counts, availability, or bookings. "
+                "All costs are planning estimates. Disclose catalog limits if a requested place isn't listed. "
                 "You cannot edit the trip directly; guide the user to the style selector or activity editor."
             ),
             {
                 "question": body.message,
                 "parameters": _all_parameters_summary(p),
                 "currentDestination": current.wire() if current else None,
+                "currentDestinationBudget": budget_for(current, p).wire() if current else None,
                 "history": [{"role": h.role, "content": h.content[:2000]} for h in body.history[-6:]],
-                "catalog": [
-                    {
-                        "id": d.id,
-                        "name": d.name,
-                        "region": d.region,
-                        "tags": d.tags,
-                        "season": d.season,
-                        "access": d.access,
-                        "caution": d.caution,
-                        "estimatedGroupCostINR": budget_for(d, p).total,
-                    }
-                    for d in DESTINATIONS
-                ],
+                "catalog": [_catalog_analysis_payload(d, p, budget_for(d, p)) for d in DESTINATIONS],
             },
+            700,
+            temperature=0.35,
+            timeout_seconds=18.0,
         )
-        return {"ai_text": ai}
+        cleaned = _strip_thinking(ai)
+        return {"ai_text": cleaned or None}
 
     def chat_after_ai_route(state: ChatState) -> str:
         if state.get("ai_text"):

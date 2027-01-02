@@ -224,7 +224,7 @@ export function orbitPlane(canvas:HTMLCanvasElement,reduced:boolean) {
   const scene=new THREE.Scene();
   addLights(scene);
   const camera=new THREE.PerspectiveCamera(35,w/h,.1,50);
-  camera.position.set(0,.7,6.4);
+  camera.position.set(0,1.0,9.8);
   camera.lookAt(0,0,0);
   const globe=new THREE.Group();
   globe.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.2,3),new THREE.MeshStandardMaterial({color:COLORS.globe,flatShading:true,roughness:.9})));

@@ -267,3 +267,100 @@ class AiContractTests(unittest.IsolatedAsyncioTestCase):
             chat = await agent.chat(ChatRequest(message="A 5-day bike trip under ₹12000 for friends"))
             self.assertEqual(chat.mode, "curated")
             self.assertTrue(len(chat.destination_ids) > 0)
+
+    async def test_deep_two_stage_analysis_and_json_mode_retry(self):
+        d, p = BY_ID["tirthan"], Preferences(party="Couple", travellers=2, days=2, startCity="Delhi", transport="Train")
+        base = itinerary_for(d, p)
+        seen_calls = []
+
+        async def mock_openrouter(request: httpx.Request):
+            body = json.loads(request.content)
+            seen_calls.append(body)
+            # First call simulates a model that rejects response_format; second call succeeds.
+            if len(seen_calls) == 1:
+                return httpx.Response(400, json={"error": "response_format not supported"})
+            if len(seen_calls) == 2:
+                return httpx.Response(
+                    200,
+                    json={
+                        "choices": [
+                            {
+                                "message": {
+                                    "content": (
+                                        "<think>Checking train timing and couple pace.</think>"
+                                        + json.dumps(
+                                            {
+                                                "pacingStrategy": "Keep Day 1 gentle after the train arrival from Delhi.",
+                                                "transportLogistics": "Train is the lowest-cost balanced option at ~₹2,002 round trip.",
+                                                "budgetAdvice": "Reserve the buffer for local Aut-to-Gushaini taxis.",
+                                            }
+                                        )
+                                    )
+                                }
+                            }
+                        ]
+                    },
+                )
+            if len(seen_calls) == 3:
+                rewritten = {
+                    "days": [
+                        {
+                            "day": day.day,
+                            "title": f"Thoughtful Day {day.day}",
+                            "activities": [
+                                {
+                                    "id": a.id,
+                                    "title": a.title,
+                                    "description": f"{a.description} Tailored for your unhurried couple pace.",
+                                }
+                                for a in day.activities
+                            ],
+                        }
+                        for day in base.days
+                    ]
+                }
+                return httpx.Response(
+                    200,
+                    json={"choices": [{"message": {"content": json.dumps(rewritten)}}]},
+                )
+            return httpx.Response(
+                200,
+                json={
+                    "choices": [
+                        {
+                            "message": {
+                                "content": json.dumps(
+                                    {
+                                        "analysis": "Tirthan Valley balances mountain calm with affordable Delhi train access.",
+                                        "rankedIds": ["tirthan", "binsar", "orchha", "agonda"],
+                                        "reasons": {"tirthan": "Best value and shortest train transfer from Delhi."},
+                                    }
+                                )
+                            }
+                        }
+                    ]
+                },
+            )
+
+        async with httpx.AsyncClient(transport=httpx.MockTransport(mock_openrouter)) as client:
+            agent = TravelIntelligence(client)
+            agent.key = "sk-or-deep-test"
+            plan = await agent.itinerary(d, p)
+            self.assertEqual(plan.mode, "ai-assisted")
+            self.assertEqual(plan.budget, base.budget)
+            self.assertIn("Strategy insight:", plan.note)
+            self.assertIn("Train is the lowest-cost", plan.note)
+            self.assertIn("response_format", seen_calls[0])
+            self.assertNotIn("response_format", seen_calls[1])
+            sent_writer_payload = json.loads(seen_calls[2]["messages"][1]["content"])
+            self.assertIsNotNone(sent_writer_payload["strategyAnalysis"])
+            self.assertEqual(
+                plan.days[0].activities[0].time_slot, base.days[0].activities[0].time_slot
+            )
+
+            recs = await agent.recommendations(p)
+            self.assertEqual(recs.mode, "ai-assisted")
+            self.assertEqual(recs.recommendations[0].destination.id, "tirthan")
+            self.assertIn("AI analysis via OpenRouter & LangGraph:", recs.note)
+            self.assertIn("Top pick:", recs.note)
+            self.assertEqual(len(recs.recommendations), 4)
